@@ -1,11 +1,11 @@
-/* 映境 · App 外壳：大厅 → 剧集详情 → 播放器；设置 / 存档 / 图鉴 / 菜单。 */
+/* 天马 · App 外壳：大厅 → 剧集详情 → 播放器；设置 / 存档 / 图鉴 / 菜单。 */
 (function () {
   'use strict';
   const S = window.Story, N = S.nodes, K = S.children, $ = id => document.getElementById(id);
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const KEY = 'mochebus-v5', NEND = S.endings.length;
   const DEF = { subs: 'std', fastRate: 2, countdown: 0, haptic: true };
-  const mem = { prog: {}, ends: [], choices: {}, last: null, saves: [null, null, null], set: Object.assign({}, DEF) };
+  const mem = { prog: {}, ends: [], choices: {}, from: {}, last: null, saves: [null, null, null], set: Object.assign({}, DEF) };
   let noSave = false;
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -16,12 +16,12 @@
   if (q.get('all')) { noSave = true; S.order.forEach(id => { mem.prog[id] = N[id].dur; }); S.endings.forEach(id => { if (!mem.ends.includes(id)) mem.ends.push(id); }); }
   const persist = () => { if (noSave) return; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { } };
   const app = $('app'), disc = id => mem.prog[id] !== undefined;
-  const lbl = id => S.chapters[N[id].col] + ' · ' + N[id].title;
+  const lbl = id => S.chap(id) + ' · ' + N[id].title;
   const ago = ts => { const d = (Date.now() - ts) / 1000; return d < 60 ? '刚刚' : d < 3600 ? Math.floor(d / 60) + ' 分钟前' : d < 86400 ? Math.floor(d / 3600) + ' 小时前' : Math.floor(d / 86400) + ' 天前'; };
   const lastPlayable = () => (mem.last && N[mem.last.node] && !N[mem.last.node].end) ? mem.last : null;
   function trail() {
     const ids = []; let id = 'open';
-    while (id && disc(id)) { ids.push(id); const kids = (K[id] || []).filter(disc); id = kids.find(k => mem.choices[id] === k) || (kids.length === 1 ? kids[0] : null); }
+    const seen = {}; while (id && disc(id) && !seen[id]) { seen[id] = 1; ids.push(id); const kids = (K[id] || []).filter(disc); id = kids.find(k => mem.choices[id] === k) || (kids.length === 1 ? kids[0] : null); }
     return ids;
   }
 
@@ -203,7 +203,7 @@
       '<div class="lb-scroll" id="lbScroll">' +
       '<div class="pane" data-pane="home"><div class="hero"><div class="track" id="heroTrack">' + slides + '</div><div class="dots" id="heroDots">' + dots + '</div></div><div class="grid2" id="grid"></div></div>' +
       '<div class="pane" data-pane="search" hidden><div class="sbar"><label class="sinput">' + I.search + '<input id="sIn" placeholder="搜索剧名、类型" autocomplete="off"></label></div><div class="hot"><small>大家都在看</small><div id="hotChips"></div></div><div class="grid2" id="sGrid"></div></div>' +
-      '<div class="pane" data-pane="me" hidden><div class="me-h"><span class="avatar">客</span><div><b>游客观众</b><small>本机观看记录</small></div></div>' +
+      '<div class="pane" data-pane="me" hidden><div class="me-h"><span class="avatar">天</span><div><b>天马观众</b><small>天马 · 本机观看记录</small></div></div>' +
       (l ? '<button class="mecont" id="meCont"><span class="th" style="background-image:url(' + thumbUrl(l.node) + ')"></span><span class="tx"><small>继续观看</small><b>末班地铁</b><em>' + lbl(l.node) + '</em></span><span class="pl">' + I.play + '</span></button>' : '') +
       '<div class="tiles2">' + tiles + '</div></div></div>' +
       '<nav class="fnav"><i class="pill-bg" id="navBg"></i><button data-t="home" aria-label="精选">' + I.star + '</button><button data-t="search" aria-label="搜索">' + I.search + '</button><button data-t="me" aria-label="我的">' + I.user + '</button></nav>';
@@ -241,7 +241,7 @@
   const SYN = '深夜末班地铁，林夏收到一条陌生短信：「不要在下一站下车。」可车门打开的那一刻，站台尽头有人朝她大喊。你的每一次选择，都会决定她能否活着看见天亮。';
   function renderDetail() {
     const el = $('scDetail'), l = lastPlayable(), tr = trail(), hasSave = mem.saves.some(Boolean) || !!mem.last, played = tr.length > 1 || mem.ends.length > 0;
-    const trailHtml = tr.length > 1 ? '<section class="dsec"><h3>我的旅程</h3><div class="hs trail">' + tr.map(id => '<button class="tr" data-id="' + id + '"><span class="tc" style="background-image:url(' + thumbUrl(id) + ')"></span><small>' + S.chapters[N[id].col] + '</small><b>' + N[id].title + '</b></button>').join('') + '</div></section>' : '';
+    const trailHtml = tr.length > 1 ? '<section class="dsec"><h3>我的旅程</h3><div class="hs trail">' + tr.map(id => '<button class="tr" data-id="' + id + '"><span class="tc" style="background-image:url(' + thumbUrl(id) + ')"></span><small>' + S.chap(id) + '</small><b>' + N[id].title + '</b></button>').join('') + '</div></section>' : '';
     let saveHtml = '';
     if (hasSave) {
       const cards = []; if (mem.last) cards.push({ nm: '自动存档', sl: mem.last }); mem.saves.forEach((s, i) => { if (s) cards.push({ nm: '存档 ' + (i + 1), sl: s }); });
@@ -252,7 +252,7 @@
       '<div class="d-bar"><button class="rbtn" id="dBack" aria-label="返回">' + I.back + '</button><b class="mini" id="dMini">末班地铁</b><button class="rbtn" id="dShare" aria-label="分享">' + I.share + '</button></div>' +
       '<div class="d-hero" id="dHero"><canvas id="detC"></canvas><div class="hero-g"></div></div>' +
       '<div class="d-main"><div class="d-title"><span class="meta">互动剧<i></i>AI 生成<i></i>悬疑</span><h1>末班地铁</h1><p>一个人的末班车，每一次选择都有后果</p></div>' +
-      '<div class="d-cta"><button class="cta" id="dPlay">' + I.play + '<span>' + (l ? '继续观看' : played ? '再玩一次' : '开始观看') + '</span>' + (l ? '<small>' + S.chapters[N[l.node].col] + '</small>' : '') + '</button><button class="circ" id="aList" aria-label="加入列表">' + I.plus + '</button><button class="circ" id="aSet" aria-label="设置">' + I.gear + '</button></div>' +
+      '<div class="d-cta"><button class="cta" id="dPlay">' + I.play + '<span>' + (l ? '继续观看' : played ? '再玩一次' : '开始观看') + '</span>' + (l ? '<small>' + S.chap(l.node) + '</small>' : '') + '</button><button class="circ" id="aList" aria-label="加入列表">' + I.plus + '</button><button class="circ" id="aSet" aria-label="设置">' + I.gear + '</button></div>' +
       (l ? '<button class="fresh" id="dFresh">从头开始</button>' : '') +
       '<p class="syn" id="syn">' + SYN + '</p>' + trailHtml + saveHtml + endHtml +
       '<div class="d-foot"><button id="dReset">' + I.refresh + '<span>清除观看记录</span></button></div></div></div>';
@@ -275,7 +275,7 @@
     const card = (name, sl, idx) => {
       const b = document.createElement('div'); b.className = 'svc' + (sl ? '' : ' empty'); const pl = screen === 'player';
       b.innerHTML = (sl ? '<span class="tc" style="background-image:url(' + thumbUrl(sl.node) + ')"></span>' : '<span class="tc">' + I.plus + '</span>') +
-        '<div class="cap"><b>' + name + '</b><small>' + (sl ? S.chapters[N[sl.node].col] + ' · ' + ago(sl.ts || Date.now()) : '空') + '</small></div>';
+        '<div class="cap"><b>' + name + '</b><small>' + (sl ? S.chap(sl.node) + ' · ' + ago(sl.ts || Date.now()) : '空') + '</small></div>';
       if (canWrite && idx >= 0 && pl) { const w = document.createElement('button'); w.className = 'wr'; w.setAttribute('aria-label', '存入'); w.innerHTML = I.save; w.onclick = e => { e.stopPropagation(); const st = Player.state(); mem.saves[idx] = { node: st.node, t: st.t, ts: Date.now() }; persist(); fillSaves(box, canWrite); buzz(12); toast('已存入「' + name + '」', null, 1400); }; b.append(w); }
       b.onclick = () => { if (sl) { closeSheet(); Player.enter({ node: sl.node, t: sl.t }); } else if (canWrite && idx >= 0 && pl) b.querySelector('.wr').click(); };
       box.append(b);
@@ -295,7 +295,7 @@
   /* ---------- 设置：图标磁贴，点一下切换 ---------- */
   const TILES = [
     { k: 'subs', ic: I.cc, lb: '字幕', vals: [['std', '标准'], ['lg', '大'], ['off', '关']], on: v => v !== 'off' },
-    { k: 'fastRate', ic: I.ff, lb: '倍速', vals: [[1.5, '1.5×'], [2, '2×'], [3, '3×']], on: () => false },
+    { k: 'fastRate', ic: I.ff, lb: '倍速', vals: [[1.5, '1.5×'], [2, '2×'], [3, '3×'], [10, '10×']], on: v => v === 10 },
     { k: 'countdown', ic: I.timer, lb: '倒计时', vals: [[0, '关'], [8, '8 秒'], [15, '15 秒']], on: v => v > 0 },
     { k: 'haptic', ic: I.vib, lb: '震动', vals: [[true, '开'], [false, '关']], on: v => !!v }
   ];

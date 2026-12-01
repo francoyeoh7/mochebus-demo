@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>映境 · 互动剧场</title>
+<title>天马 · 互动剧场</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,23 +15,21 @@
     <div id="shade"></div>
     <div id="touch"></div>
     <div id="speedFx"><i></i><i></i><i></i></div>
-    <div id="lockZone"><div class="lz-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v11h-13V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg></div><b><span class="t1">下滑到这里锁定</span><span class="t2">松手锁定</span></b></div>
+    <div id="lockZone"><div class="lz-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v11h-13V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg><span class="t1">下滑锁定</span><span class="t2">松手锁定</span></div></div>
     <div id="flash"></div>
 
     <div id="chap"><small></small><b></b></div>
     <div id="subs" aria-live="polite"><b id="who"></b><span id="say"></span></div>
-    <div id="pauseMark" aria-hidden="true"><div class="ring"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 12 7-12 7z"/></svg></div><b>已暂停</b></div>
+    <div id="pauseMark" aria-hidden="true"><div class="ring"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 6.2c0-.9 1-1.45 1.78-.98l9.1 5.58c.74.45.74 1.53 0 1.98l-9.1 5.58c-.78.47-1.78-.08-1.78-.98z"/></svg></div></div>
     <div id="hud" hidden></div>
     <div id="seekMark" hidden></div>
+    <div id="echo" aria-live="polite"><small class="k"></small><b class="m"></b><span class="t"></span></div>
 
     <header id="top">
       <button class="ico" id="btnBack" aria-label="退出">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
       </button>
       <div id="epi"><b>末班地铁</b><small id="epiSub">序章</small></div>
-      <button class="pill" id="btnDex" aria-label="结局图鉴">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span id="dexNum">0/12</span>
-      </button>
       <button class="ico" id="btnMenu" aria-label="菜单">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
       </button>
@@ -44,10 +42,10 @@
     <section id="act" hidden></section>
 
     <nav id="rail" aria-label="剧情进度（点按展开，横拖定位，松手跳转）"><canvas id="railC"></canvas></nav>
-    <section id="panel" aria-label="剧情轨道"><div class="grabber"></div><canvas id="panelC"></canvas></section>
+    <section id="panel" aria-label="剧情轨道"><canvas id="panelC"></canvas></section>
 
     <section id="peek" hidden>
-      <div id="pkLabel"><small id="pkChap"></small><b id="pkTitle"></b><em id="pkTag"></em></div>
+      <div id="pkLabel"><b id="pkTitle"></b><em id="pkTag"></em></div>
       <div id="pkWrap">
         <div id="pkCard">
           <canvas id="pkC"></canvas>
@@ -55,7 +53,6 @@
           <div id="pkCancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
         </div>
       </div>
-      <div id="pkHint"><span id="pkHintTxt">松手跳转到这里</span></div>
     </section>
   </div>
 
